@@ -69,6 +69,16 @@ function eventCard(e: ChurchEvent): string {
     </td></tr></table>`;
 }
 
+/** ISO date (YYYY-MM-DD) of the Sunday that ends the current Mon-Sun week,
+ *  on the church's calendar (America/Detroit). On a Sunday, that same day. */
+export function endOfWeekISO(now = new Date()): string {
+  const todayISO = now.toLocaleDateString("en-CA", { timeZone: "America/Detroit" });
+  // Work on the calendar date at UTC noon so DST changes can't shift the day.
+  const d = new Date(`${todayISO}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 export async function composeDigest(
   opts: { review?: boolean } = {}
 ): Promise<{ subject: string; html: string }> {
@@ -79,11 +89,12 @@ export async function composeDigest(
   ]);
 
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Detroit" });
-  const weekOut = new Date(Date.now() + 8 * 86400_000).toLocaleDateString("en-CA", {
-    timeZone: "America/Detroit",
-  });
+  // "This week" runs through the coming Sunday (Monday's email covers
+  // Mon-Sun). Next Monday onward belongs to the next email, and shows
+  // under "Coming up" until then.
+  const weekOut = endOfWeekISO();
   const thisWeek = events.filter((e) => e.date <= weekOut);
-  const later = events.filter((e) => e.date > weekOut).slice(0, 3);
+  const later = events.filter((e) => e.date > weekOut).slice(0, 4);
   const latest = videos[0];
   const latestThumb = latest?.thumbSmall ?? latest?.thumbnail ?? null;
 
