@@ -27,6 +27,8 @@ sections:
 
         Los servicios también se transmiten en vivo por [YouTube](https://www.youtube.com/@faithbaptistchurchofchelsea) y Facebook.
       tint: false
+  - discriminant: liveTranslation
+    value: {}
   - discriminant: text
     value:
       heading: Dónde estamos

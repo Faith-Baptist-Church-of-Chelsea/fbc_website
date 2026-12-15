@@ -28,9 +28,12 @@ answer, add the answer here.
   Wednesday 7:00 PM Midweek Service.
 - Preaching is expository — working through the Bible text. The church uses
   the King James Version; visitors may bring any Bible.
-- Spanish translation is available at every service except Family School —
-  ask at the welcome desk. There is a Spanish-language visitor page at
-  /espanol.
+- Live translation into Spanish and Chinese (Mandarin, simplified) at
+  translate.fbcchelsea.org: open it on your phone during any service, tap a
+  language, and read the sermon as it's preached (or tap Listen to hear it —
+  headphones please). No app or account. Works in the room or with the live
+  stream. It's done by AI and may contain mistakes. Only runs while a service
+  is in progress. There is a Spanish-language visitor page at /espanol.
 - Music: a blend of old hymns and newer spiritual songs; choir most Sundays,
   plus an orchestra. Anyone can join choir or orchestra — no audition; talk to
   Matthew Dowdy, the music director.

@@ -20,6 +20,8 @@ sections:
         Look for the visitor parking signs — those spots are reserved for
         first-time guests. Greeters at the door will help you find
         everything.
+  - discriminant: liveTranslation
+    value: {}
   - discriminant: gallery
     value:
       heading: So you know it when you see it

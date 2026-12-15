@@ -7,6 +7,7 @@ import HeroVideo from "@/components/HeroVideo";
 import EventsCarousel, { type CarouselItem } from "@/components/EventsCarousel";
 import LiteYouTube from "@/components/LiteYouTube";
 import TestimonialRotator from "@/components/TestimonialRotator";
+import { TranslationLink } from "@/components/TranslationCard";
 import { getActiveAnnouncements, getTestimonials, getUpcomingEvents } from "@/lib/content";
 import { getRecentVideos } from "@/lib/youtube";
 import { getGoogleReviews } from "@/lib/google-reviews";
@@ -128,6 +129,9 @@ export default async function Home() {
             <a href={site.address.mapsUrl} className="font-semibold text-white underline-offset-4 hover:underline">
               {site.address.street}, {site.address.city}, {site.address.state} {site.address.zip}
             </a>
+          </p>
+          <p className="animate-rise animate-rise-5 mt-3 text-sm">
+            <TranslationLink className="font-semibold text-brand-400 underline-offset-4 hover:underline" />
           </p>
         </div>
       </section>
