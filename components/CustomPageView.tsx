@@ -53,7 +53,7 @@ export default function CustomPageView({ page, locale = "en" }: { page: CustomPa
       <PageHero eyebrow={page.eyebrow || undefined} title={page.title} intro={page.intro || undefined} />
 
       <div className="pt-4">
-        <PageBlocks sections={page.sections} />
+        <PageBlocks sections={page.sections} locale={locale} />
       </div>
 
       {hasCustomNextStep ? (

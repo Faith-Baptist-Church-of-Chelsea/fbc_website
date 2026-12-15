@@ -23,10 +23,12 @@ sections:
 
         Cualquiera de ellos es una buena primera visita. Los servicios duran aproximadamente una hora y quince minutos.
 
-        **Traducción al español:** los servicios se predican en inglés, pero contamos con un servicio de traducción al español disponible en todos los servicios, excepto en Family School. Pregunte en la mesa de bienvenida al llegar y con gusto le ayudarán.
+        **Traducción en vivo:** los servicios se predican en inglés, pero puede seguirlos en español desde su teléfono en todos los servicios, incluido Family School — vea más abajo. Si necesita ayuda, pregunte en la mesa de bienvenida y con gusto le atenderán.
 
         Los servicios también se transmiten en vivo por [YouTube](https://www.youtube.com/@faithbaptistchurchofchelsea) y Facebook.
       tint: false
+  - discriminant: liveTranslation
+    value: {}
   - discriminant: text
     value:
       heading: Dónde estamos

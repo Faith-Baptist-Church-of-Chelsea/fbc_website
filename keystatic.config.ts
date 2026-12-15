@@ -289,6 +289,10 @@ export default config({
               description: "The ChurchTrac embed form URL shown on /give",
             }),
             missionaries: fields.url({ label: "Missionaries list" }),
+            liveTranslation: fields.url({
+              label: "Live translation app",
+              description: "The church's live sermon translation (translate.fbcchelsea.org)",
+            }),
             unashamedRegistration: fields.url({
               label: "Unashamed conference registration",
             }),
@@ -588,6 +592,11 @@ export default config({
                   multiline: true,
                 }),
               }),
+            },
+            liveTranslation: {
+              label: "Live translation card (automatic)",
+              itemLabel: () => "Live translation — Spanish / Chinese on your phone",
+              schema: fields.object({}),
             },
             mapHours: {
               label: "Map & office hours (automatic)",

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import site from "@/content/site.json";
 import SubscribeForm from "@/components/SubscribeForm";
+import { TranslationLink } from "@/components/TranslationCard";
 import { dayName, ES, navLabel, serviceName, type Locale } from "@/lib/i18n";
 
 // Simple monochrome footer icons (currentColor, so hover states just work)
@@ -101,6 +102,9 @@ export default function Footer({
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm">
+            <TranslationLink locale={locale} className="font-medium text-brand-400 hover:text-white" />
+          </p>
         </div>
 
         <div>

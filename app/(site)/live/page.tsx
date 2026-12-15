@@ -8,6 +8,7 @@ import { getCurrentBulletin } from "@/lib/bulletin";
 import LiteYouTube from "@/components/LiteYouTube";
 import ServiceCountdown from "@/components/ServiceCountdown";
 import LiveAlertForm from "@/components/LiveAlertForm";
+import { TranslationSideCard } from "@/components/TranslationCard";
 
 export const metadata: Metadata = {
   title: "Watch Live",
@@ -82,7 +83,10 @@ export default async function LivePage() {
                     allowFullScreen
                   />
                 </div>
-                {bulletinCard && <div className="space-y-4">{bulletinCard}</div>}
+                <div className="space-y-4">
+                  <TranslationSideCard />
+                  {bulletinCard}
+                </div>
               </div>
               <p className="mt-4 text-slate-300">
                 Glad you&rsquo;re here. If you&rsquo;re nearby, we&rsquo;d love
@@ -114,7 +118,10 @@ export default async function LivePage() {
                 <div>
                   <LiveAlertForm />
                 </div>
-                {bulletinCard && <div>{bulletinCard}</div>}
+                <div className="space-y-4">
+                  <TranslationSideCard />
+                  {bulletinCard}
+                </div>
               </div>
               {latest && (
                 <>

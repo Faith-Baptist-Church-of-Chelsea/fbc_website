@@ -4,9 +4,11 @@ import RichText from "@/components/RichText";
 import LiteYouTube from "@/components/LiteYouTube";
 import Photo from "@/components/Photo";
 import ContactForm from "@/components/ContactForm";
+import TranslationCard from "@/components/TranslationCard";
 import { FaqJsonLd } from "@/components/JsonLd";
 import { richTextToPlainText, safeUrl } from "@/lib/richtext";
 import type { PageSection } from "@/lib/pages";
+import type { Locale } from "@/lib/i18n";
 import site from "@/content/site.json";
 import sof from "@/content/statement-of-faith.json";
 
@@ -99,8 +101,11 @@ function BlockButton({
   );
 }
 
-function Section({ section, index }: { section: PageSection; index: number }) {
+function Section({ section, index, locale }: { section: PageSection; index: number; locale: Locale }) {
   switch (section.discriminant) {
+    case "liveTranslation":
+      return <TranslationCard locale={locale} />;
+
     case "text": {
       const { heading, body, tint } = section.value;
       return (
@@ -596,11 +601,17 @@ async function SignupFeature({
   );
 }
 
-export default function PageBlocks({ sections }: { sections: readonly PageSection[] }) {
+export default function PageBlocks({
+  sections,
+  locale = "en",
+}: {
+  sections: readonly PageSection[];
+  locale?: Locale;
+}) {
   return (
     <>
       {sections.map((s, i) => (
-        <Section key={i} section={s} index={i} />
+        <Section key={i} section={s} index={i} locale={locale} />
       ))}
     </>
   );
