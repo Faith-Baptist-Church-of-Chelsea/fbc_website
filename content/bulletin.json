@@ -19,6 +19,10 @@
     {
       "weekOf": "2026-12-13",
       "pdf": "/bulletin/bulletins/4/pdf.png"
+    },
+    {
+      "weekOf": "2026-12-20",
+      "pdf": "/bulletin/bulletins/5/pdf.png"
     }
   ]
 }
