@@ -24,7 +24,7 @@ export const LOCALIZED_SLUGS = new Set(["espanol"]);
 
 export const RESERVED_SLUGS = new Set([
   "events", "live", "salvation", "sermons",
-  "admin", "api", "keystatic", "videos",
+  "admin", "api", "keystatic", "videos", "paint",
 ]);
 
 /** All custom pages that actually resolve (reserved names filtered out). */
