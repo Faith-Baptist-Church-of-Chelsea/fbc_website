@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LoginForm from "@/components/paint/LoginForm";
 import SubmitButton from "@/components/paint/SubmitButton";
-import { BackLink, ERROR_TEXT, Notice, PriorityChip, SAVED_TEXT, StatusChip, field, label } from "@/components/paint/ui";
+import { ApprovalChip, BackLink, ERROR_TEXT, Notice, PriorityChip, SAVED_TEXT, StatusChip, field, label } from "@/components/paint/ui";
 import { cancelSignup, markRoom, saveSignup } from "@/app/paint/actions";
 import { codesConfigured, getDeviceId, getSession } from "@/lib/paint/auth";
 import { dbConfigured, getRoom, getSignup, listSignupsForRoom } from "@/lib/paint/db";
@@ -46,7 +46,11 @@ export default async function RoomPage({ params, searchParams }: { params: Param
         {room.notes && <p className="mt-2 text-lg text-slate-700">{room.notes}</p>}
       </div>
 
-      {saved && SAVED_TEXT[saved] && <Notice kind="ok">{SAVED_TEXT[saved]}</Notice>}
+      {saved && SAVED_TEXT[saved] && (
+        <Notice kind="ok">
+          {SAVED_TEXT[saved]} Pastor Steve will look it over. Please wait for the &ldquo;Approved&rdquo; mark here before you start.
+        </Notice>
+      )}
       {marked && <Notice kind="ok">Room marked &ldquo;{STATUS_LABEL[room.status]}&rdquo;. Thank you!</Notice>}
       {error && ERROR_TEXT[error] && <Notice kind="error">{ERROR_TEXT[error]}</Notice>}
 
@@ -59,11 +63,14 @@ export default async function RoomPage({ params, searchParams }: { params: Param
             {signups.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-base">
                 <div>
-                  <p className="font-bold text-slate-900">{s.name}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
+                    {s.name} <ApprovalChip approved={s.approvedAt !== null} />
+                  </p>
                   <p className="text-slate-700">
                     {s.whenDate ? `${fmtDate(s.whenDate, true)}${s.whenTime ? `, ${fmtTime(s.whenTime)}` : ""}` : "Day to be decided"}
                   </p>
                   {s.note && <p className="text-slate-600">{s.note}</p>}
+                  {session.role === "admin" && s.contact && <p className="text-slate-500">Reach: {s.contact}</p>}
                 </div>
                 {canEdit(s.deviceId) && (
                   <a href={`/paint/room/${id}?edit=${s.id}#signup`} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
@@ -79,7 +86,8 @@ export default async function RoomPage({ params, searchParams }: { params: Param
       <section id="signup" className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="text-xl font-bold text-slate-900">{editingMine ? "Change this sign-up" : "Sign up for this room"}</h2>
         <p className="mt-1 text-base text-slate-600">
-          Any day or evening works. If you don&rsquo;t know when yet, leave the day blank and tell us later.
+          Any day or evening works. If you don&rsquo;t know when yet, leave the day blank and tell us later. Pastor Steve approves each
+          sign-up before you start, so you&rsquo;ll see &ldquo;Approved&rdquo; here once it&rsquo;s a go.
         </p>
         <form action={saveSignup} className="mt-4 space-y-4">
           <input type="hidden" name="roomId" value={room.id} />
@@ -103,6 +111,12 @@ export default async function RoomPage({ params, searchParams }: { params: Param
               </label>
               <input id="whenTime" name="whenTime" type="time" defaultValue={editingMine?.whenTime ?? ""} className={field} />
             </div>
+          </div>
+          <div>
+            <label htmlFor="contact" className={label}>
+              Phone or email <span className="font-normal text-slate-500">(optional, only Pastor Steve sees it)</span>
+            </label>
+            <input id="contact" name="contact" maxLength={120} defaultValue={editingMine?.contact ?? ""} className={field} autoComplete="tel" placeholder="So he can reach you about your sign-up" />
           </div>
           <div>
             <label htmlFor="note" className={label}>

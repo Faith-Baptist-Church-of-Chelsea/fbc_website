@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import SubmitButton from "@/components/paint/SubmitButton";
-import { BackLink, ERROR_TEXT, Notice, PriorityChip, SAVED_TEXT, StatusChip, field, label } from "@/components/paint/ui";
-import { addGroupDay, changePainterCode, removeGroupDay, cancelSignup } from "@/app/paint/actions";
+import { ApprovalChip, BackLink, ERROR_TEXT, Notice, PriorityChip, SAVED_TEXT, StatusChip, field, label } from "@/components/paint/ui";
+import { addGroupDay, approveSignup, changePainterCode, logout, removeGroupDay, cancelSignup } from "@/app/paint/actions";
 import { codesConfigured, getSession } from "@/lib/paint/auth";
 import { computeProgress, dbConfigured, getSetting, listGroupDays, listRooms, listSignups } from "@/lib/paint/db";
 import { fmtDate, fmtTime, fmtWeek, todayYmd, weekHasEnded } from "@/lib/paint/dates";
+import type { Signup } from "@/lib/paint/types";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -35,12 +36,21 @@ export default async function PaintAdminPage({ searchParams }: { searchParams: S
   const byWeek = rooms
     .slice()
     .sort((a, b) => (a.targetWeek ?? "9999").localeCompare(b.targetWeek ?? "9999") || a.name.localeCompare(b.name));
+  const pending = signups.filter((s) => s.approvedAt === null);
+  const approved = signups.filter((s) => s.approvedAt !== null);
   const overdue = rooms.filter((r) => r.status !== "finished" && r.targetWeek && weekHasEnded(r.targetWeek, today));
 
   return (
     <div className="space-y-10">
       <div>
-        <BackLink href="/paint">Painter view</BackLink>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <BackLink href="/paint">Painter view</BackLink>
+          <form action={logout}>
+            <SubmitButton look="secondary" pendingText="…" className="!min-h-11 !px-4 !py-2 !text-base">
+              Sign out
+            </SubmitButton>
+          </form>
+        </div>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">Painting admin</h1>
         <p className="mt-1 text-base text-slate-600">Today is {fmtDate(today, true)}. Painters never see this page or the targets on it.</p>
       </div>
@@ -91,41 +101,35 @@ export default async function PaintAdminPage({ searchParams }: { searchParams: S
         )}
       </section>
 
-      {/* ---- who's coming ---- */}
-      <section>
+      {/* ---- sign-ups ---- */}
+      <section id="signups">
         <h2 className="text-2xl font-bold text-slate-900">Who&rsquo;s coming</h2>
-        <p className="mt-1 text-base text-slate-600">Every sign-up, soonest first. Tap a name to change or remove it.</p>
-        {signups.length === 0 ? (
+        <p className="mt-1 text-base text-slate-600">
+          New sign-ups wait here until you tap <strong>Approve</strong>. Painters are told not to start until they see the OK. Tap a name to
+          change it.
+        </p>
+        {pending.length > 0 && (
+          <div className="mt-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4">
+            <h3 className="text-lg font-bold text-amber-950">
+              Waiting for your OK ({pending.length})
+            </h3>
+            <ul className="mt-2 divide-y divide-amber-200">
+              {pending.map((s) => (
+                <SignupRow key={s.id} s={s} today={today} />
+              ))}
+            </ul>
+          </div>
+        )}
+        {approved.length === 0 && pending.length === 0 ? (
           <p className="mt-3 rounded-2xl bg-white p-5 text-base text-slate-600 shadow-sm">No sign-ups yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-200 rounded-2xl bg-white shadow-sm">
-            {signups.map((s) => {
-              const past = s.whenDate !== null && s.whenDate < today;
-              return (
-                <li key={s.id} className={`flex flex-wrap items-center justify-between gap-2 px-5 py-3 ${past ? "opacity-60" : ""}`}>
-                  <div className="text-base">
-                    <p className="font-bold text-slate-900">
-                      {s.whenDate ? `${fmtDate(s.whenDate, true)}${s.whenTime ? `, ${fmtTime(s.whenTime)}` : ""}` : "Day not set"}
-                    </p>
-                    <p className="text-slate-700">
-                      <Link href={`/paint/room/${s.roomId}?edit=${s.id}#signup`} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
-                        {s.name}
-                      </Link>{" "}
-                      · {s.roomName}
-                      {s.note && <span className="text-slate-500"> · {s.note}</span>}
-                    </p>
-                  </div>
-                  <form action={cancelSignup}>
-                    <input type="hidden" name="id" value={s.id} />
-                    <input type="hidden" name="back" value="/paint/admin" />
-                    <SubmitButton look="quiet" pendingText="…" confirm={`Remove ${s.name}'s sign-up for ${s.roomName}?`} className="text-red-700">
-                      Remove
-                    </SubmitButton>
-                  </form>
-                </li>
-              );
-            })}
-          </ul>
+          approved.length > 0 && (
+            <ul className="mt-3 divide-y divide-slate-200 rounded-2xl bg-white shadow-sm">
+              {approved.map((s) => (
+                <SignupRow key={s.id} s={s} today={today} />
+              ))}
+            </ul>
+          )
         )}
       </section>
 
@@ -241,5 +245,51 @@ export default async function PaintAdminPage({ searchParams }: { searchParams: S
         </form>
       </section>
     </div>
+  );
+}
+
+/** One sign-up line on the admin page: when, who, where, contact, and the buttons. */
+function SignupRow({ s, today }: { s: Signup; today: string }) {
+  const past = s.whenDate !== null && s.whenDate < today;
+  const isApproved = s.approvedAt !== null;
+  return (
+    <li className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 ${past ? "opacity-60" : ""}`}>
+      <div className="text-base">
+        <p className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
+          {s.whenDate ? `${fmtDate(s.whenDate, true)}${s.whenTime ? `, ${fmtTime(s.whenTime)}` : ""}` : "Day not set"}
+          <ApprovalChip approved={isApproved} />
+        </p>
+        <p className="text-slate-700">
+          <Link href={`/paint/room/${s.roomId}?edit=${s.id}#signup`} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
+            {s.name}
+          </Link>{" "}
+          · {s.roomName}
+          {s.note && <span className="text-slate-500"> · {s.note}</span>}
+        </p>
+        {s.contact && <p className="text-slate-500">Reach: {s.contact}</p>}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <form action={approveSignup}>
+          <input type="hidden" name="id" value={s.id} />
+          <input type="hidden" name="approved" value={isApproved ? "0" : "1"} />
+          {isApproved ? (
+            <SubmitButton look="quiet" pendingText="…">
+              Take back OK
+            </SubmitButton>
+          ) : (
+            <SubmitButton pendingText="Approving…" className="!min-h-12 !px-5 !py-2 !text-base">
+              Approve
+            </SubmitButton>
+          )}
+        </form>
+        <form action={cancelSignup}>
+          <input type="hidden" name="id" value={s.id} />
+          <input type="hidden" name="back" value="/paint/admin" />
+          <SubmitButton look="quiet" pendingText="…" confirm={`Remove ${s.name}'s sign-up for ${s.roomName}?`} className="text-red-700">
+            Remove
+          </SubmitButton>
+        </form>
+      </div>
+    </li>
   );
 }

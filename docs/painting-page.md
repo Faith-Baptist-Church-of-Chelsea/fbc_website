@@ -27,6 +27,11 @@ in robots.txt. Two shared codes, no individual accounts.
   group painting days, and the painter-code form.
 - `/paint/admin/room/[id]` (or `new`) — edit or add a room.
 
+Every sign-up starts as "Waiting for OK". The admin taps Approve on
+`/paint/admin`; painters are told not to start until their sign-up shows
+"Approved". A painter's later edit clears the approval; an admin's edit
+keeps it. An optional phone/email on the sign-up is shown only to the admin.
+
 Painters can only edit sign-ups made from their own phone (a random
 device cookie); the admin can edit any. Wrong codes are counted per
 address in the database: 8 in 15 minutes locks that address out.

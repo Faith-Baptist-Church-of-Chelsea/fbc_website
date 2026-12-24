@@ -113,6 +113,8 @@ export default async function AdminRoomPage({ params, searchParams }: { params: 
                     {s.name} — {s.whenDate ? fmtDate(s.whenDate, true) : "day not set"}
                     {s.whenTime && `, ${s.whenTime}`}
                     {s.note && ` · ${s.note}`}
+                    {s.contact && ` · ${s.contact}`}
+                    {s.approvedAt ? " · approved" : " · waiting for OK"}
                   </li>
                 ))}
               </ul>

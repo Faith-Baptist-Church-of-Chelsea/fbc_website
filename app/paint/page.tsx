@@ -2,7 +2,7 @@ import Link from "next/link";
 import LoginForm from "@/components/paint/LoginForm";
 import PainterNotes from "@/components/paint/PainterNotes";
 import SubmitButton from "@/components/paint/SubmitButton";
-import { ERROR_TEXT, Notice, PriorityChip, SAVED_TEXT, StatusChip } from "@/components/paint/ui";
+import { ApprovalChip, ERROR_TEXT, Notice, PriorityChip, SAVED_TEXT, StatusChip } from "@/components/paint/ui";
 import { logout } from "@/app/paint/actions";
 import { codesConfigured, getDeviceId, getSession } from "@/lib/paint/auth";
 import { computeProgress, dbConfigured, listGroupDays, listRooms, listSignups, listSignupsForDevice } from "@/lib/paint/db";
@@ -66,7 +66,7 @@ export default async function PaintPage({ searchParams }: { searchParams: Search
             </Link>
           )}
           <form action={logout}>
-            <SubmitButton look="quiet" pendingText="…">
+            <SubmitButton look="secondary" pendingText="…" className="!min-h-11 !px-4 !py-2 !text-base">
               Sign out
             </SubmitButton>
           </form>
@@ -98,11 +98,16 @@ export default async function PaintPage({ searchParams }: { searchParams: Search
       {mine.length > 0 && (
         <section className="rounded-2xl bg-white p-5 shadow-sm">
           <h2 className="text-xl font-bold text-slate-900">Your sign-ups</h2>
+          <p className="mt-1 text-base text-slate-600">
+            Please wait for &ldquo;Approved&rdquo; before you start. Pastor Steve checks each sign-up.
+          </p>
           <ul className="mt-3 divide-y divide-slate-200">
             {mine.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div className="text-base">
-                  <p className="font-bold text-slate-900">{s.roomName}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
+                    {s.roomName} <ApprovalChip approved={s.approvedAt !== null} />
+                  </p>
                   <p className="text-slate-700">
                     {s.name} · {whenText(s)}
                   </p>
@@ -140,7 +145,7 @@ export default async function PaintPage({ searchParams }: { searchParams: Search
                 {who.length > 0 && (
                   <p className="mt-2 text-base text-slate-600">
                     <span className="font-semibold text-slate-800">Coming:</span>{" "}
-                    {who.map((s) => `${s.name} (${whenText(s)})`).join(", ")}
+                    {who.map((s) => `${s.name} (${whenText(s)}${s.approvedAt ? "" : ", waiting for OK"})`).join(", ")}
                   </p>
                 )}
                 <Link

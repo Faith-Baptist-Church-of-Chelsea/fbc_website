@@ -40,6 +40,8 @@ export type Signup = {
   whenDate: string | null; // YYYY-MM-DD
   whenTime: string; // "HH:MM" or ""
   note: string;
+  contact: string; // phone or email, admin-only
+  approvedAt: string | null; // set when the admin gives the OK
   deviceId: string;
   createdAt: string;
 };

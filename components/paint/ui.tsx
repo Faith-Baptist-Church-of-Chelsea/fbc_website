@@ -61,8 +61,19 @@ export const SAVED_TEXT: Record<string, string> = {
   room: "Room saved.",
   removed: "Removed.",
   day: "Group day added.",
+  approved: "Approved. The painter will see the OK on their sign-up.",
+  unapproved: "Approval taken back. The painter will see it is waiting again.",
   code: "The painter code has been changed. Everyone with the old code will need the new one next time they open the page.",
 };
+
+/** "Approved" or "Waiting for OK" — shown next to every sign-up. */
+export function ApprovalChip({ approved }: { approved: boolean }) {
+  return approved ? (
+    <span className="inline-block rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-900">✓ Approved</span>
+  ) : (
+    <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900">Waiting for OK</span>
+  );
+}
 
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (

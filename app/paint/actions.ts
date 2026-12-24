@@ -82,15 +82,16 @@ export async function saveSignup(fd: FormData) {
   const whenDate = dateOrNull(fd, "whenDate");
   const whenTime = timeOrEmpty(fd, "whenTime");
   const note = str(fd, "note", 500);
+  const contact = str(fd, "contact", 120);
   if (!name) redirect(`${back}?${id ? `edit=${id}&` : ""}error=name`);
   if (whenDate === false || whenTime === false) redirect(`${back}?${id ? `edit=${id}&` : ""}error=date`);
-  const input = { roomId, name, whenDate, whenTime, note };
+  const input = { roomId, name, whenDate, whenTime, note, contact };
 
   if (id) {
     const existing = await db.getSignup(id);
     if (!existing) redirect(`${back}?error=gone`);
     if (session.role !== "admin" && existing.deviceId !== (await getDeviceId())) redirect(`${back}?error=not_yours`);
-    await db.updateSignup(id, input);
+    await db.updateSignup(id, input, session.role === "admin");
   } else {
     await db.createSignup(input, await getDeviceId());
   }
@@ -122,6 +123,16 @@ export async function markRoom(fd: FormData) {
 }
 
 // ---- admin ---------------------------------------------------------------
+
+/** Give (or take back) the OK on a sign-up. */
+export async function approveSignup(fd: FormData) {
+  await requireAdmin();
+  const id = int(fd, "id");
+  const approved = str(fd, "approved", 5) !== "0";
+  if (id) await db.setSignupApproved(id, approved);
+  refresh();
+  redirect(`/paint/admin?saved=${approved ? "approved" : "unapproved"}#signups`);
+}
 
 export async function saveRoom(fd: FormData) {
   await requireAdmin();

@@ -79,6 +79,9 @@ function ready(): Promise<void> {
           at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
         CREATE INDEX IF NOT EXISTS paint_attempts_at ON paint_attempts (at);
+        -- Added after launch: admin approval and a way to reach the painter.
+        ALTER TABLE paint_signups ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
+        ALTER TABLE paint_signups ADD COLUMN IF NOT EXISTS contact TEXT NOT NULL DEFAULT '';
       `);
       const seeded = await p.query("SELECT 1 FROM paint_settings WHERE key = 'seeded'");
       if (seeded.rowCount === 0) {
@@ -132,6 +135,8 @@ function toSignup(r: Row): Signup {
     whenDate: ymd(r.when_date),
     whenTime: (r.when_time as string) ?? "",
     note: (r.note as string) ?? "",
+    contact: (r.contact as string) ?? "",
+    approvedAt: r.approved_at instanceof Date ? r.approved_at.toISOString() : r.approved_at ? String(r.approved_at) : null,
     deviceId: (r.device_id as string) ?? "",
     createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
   };
@@ -226,23 +231,39 @@ export async function getSignup(id: number): Promise<Signup | null> {
   return rows[0] ? toSignup(rows[0]) : null;
 }
 
-export type SignupInput = { roomId: number; name: string; whenDate: string | null; whenTime: string; note: string };
+export type SignupInput = {
+  roomId: number;
+  name: string;
+  whenDate: string | null;
+  whenTime: string;
+  note: string;
+  contact: string;
+};
 
 export async function createSignup(input: SignupInput, deviceId: string): Promise<number> {
   const rows = await q<{ id: number }>(
-    `INSERT INTO paint_signups (room_id, name, when_date, when_time, note, device_id)
-     VALUES ($1, $2, $3::date, $4, $5, $6) RETURNING id`,
-    [input.roomId, input.name, input.whenDate, input.whenTime, input.note, deviceId]
+    `INSERT INTO paint_signups (room_id, name, when_date, when_time, note, contact, device_id)
+     VALUES ($1, $2, $3::date, $4, $5, $6, $7) RETURNING id`,
+    [input.roomId, input.name, input.whenDate, input.whenTime, input.note, input.contact, deviceId]
   );
   return rows[0].id;
 }
 
-export async function updateSignup(id: number, input: SignupInput): Promise<void> {
+/** Edit a sign-up. A painter's edit clears the approval (the admin should look again); an admin's keeps it. */
+export async function updateSignup(id: number, input: SignupInput, keepApproval: boolean): Promise<void> {
   await q(
-    `UPDATE paint_signups SET room_id = $2, name = $3, when_date = $4::date, when_time = $5, note = $6, updated_at = now()
+    `UPDATE paint_signups SET room_id = $2, name = $3, when_date = $4::date, when_time = $5, note = $6, contact = $7,
+       approved_at = CASE WHEN $8 THEN approved_at ELSE NULL END, updated_at = now()
      WHERE id = $1`,
-    [id, input.roomId, input.name, input.whenDate, input.whenTime, input.note]
+    [id, input.roomId, input.name, input.whenDate, input.whenTime, input.note, input.contact, keepApproval]
   );
+}
+
+export async function setSignupApproved(id: number, approved: boolean): Promise<void> {
+  await q("UPDATE paint_signups SET approved_at = CASE WHEN $2 THEN now() ELSE NULL END, updated_at = now() WHERE id = $1", [
+    id,
+    approved,
+  ]);
 }
 
 export async function deleteSignup(id: number): Promise<void> {
