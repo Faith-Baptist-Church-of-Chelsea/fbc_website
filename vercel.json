@@ -2,6 +2,7 @@
   "crons": [
     { "path": "/api/monitor", "schedule": "0 12 * * *" },
     { "path": "/api/digest", "schedule": "0 12 * * 1" },
-    { "path": "/api/live-alerts/send", "schedule": "* * * * *" }
+    { "path": "/api/live-alerts/send", "schedule": "* * * * *" },
+    { "path": "/api/updates/cron", "schedule": "* * * * *" }
   ]
 }
