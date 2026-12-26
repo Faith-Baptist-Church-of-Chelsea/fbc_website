@@ -19,9 +19,9 @@ const nextConfig: NextConfig = {
     "/api/forms": ["./public/images/teachers/**/*"],
   },
   // node-ical must stay a plain Node dependency (bundling breaks it).
-  // pg and pglite (the /updates calling app's database drivers) likewise.
+  // pg and pglite (the /robocall calling app's database drivers) likewise.
   serverExternalPackages: ["node-ical", "pg", "@electric-sql/pglite"],
-  // /updates uploads a phone recording (up to ~3.5 MB) through a server action.
+  // /robocall uploads a phone recording (up to ~3.5 MB) through a server action.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // Old WordPress URLs -> new pages, so links and search rankings carry
   // over when fbcchelsea.org points here.
@@ -36,10 +36,10 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
-      // The calling app records a message in the browser, so /updates alone
+      // The calling app records a message in the browser, so /robocall alone
       // may use the microphone. Must stay AFTER the rule above to override it.
       {
-        source: "/updates/:path*",
+        source: "/robocall/:path*",
         headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }],
       },
     ];

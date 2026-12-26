@@ -18,7 +18,7 @@ export default async function History() {
           <table><thead><tr><th>Message</th><th>When</th><th>Status</th></tr></thead><tbody>
             {rows.map((m) => (
               <tr key={m.id}>
-                <td><Link href={`/updates/history/${m.id}`}>{m.title}</Link><div className="muted">{m.kind === 'call' ? 'Phone call' : 'Text'}</div></td>
+                <td><Link href={`/robocall/history/${m.id}`}>{m.title}</Link><div className="muted">{m.kind === 'call' ? 'Phone call' : 'Text'}</div></td>
                 <td>{show(m.send_at)}</td>
                 <td>{m.status}{m.failed > 0 && <div className="muted">{m.failed} not reached</div>}</td>
               </tr>))}

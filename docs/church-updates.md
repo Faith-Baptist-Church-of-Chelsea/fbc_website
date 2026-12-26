@@ -1,10 +1,10 @@
-# Church Updates: calls and texts (/updates)
+# Church Updates: calls and texts (/robocall)
 
 Replaces Dial My Calls. Staff record a phone message or type a text and it
 goes to everyone on the contact list, now or at a scheduled time.
 
-- `/updates` — staff pages (sign-in required): Send, History, Contacts, Replies.
-- `/updates/join` — public sign-up wording. Carriers read this page when the
+- `/robocall` — staff pages (sign-in required): Send, History, Contacts, Replies.
+- `/robocall/join` — public sign-up wording. Carriers read this page when the
   church registers for texting. The wording is a DRAFT until the Pastor approves it.
 - `/api/updates/cron` — the scheduler, run every minute by Vercel (needs `CRON_SECRET`).
 - `/api/updates/telnyx/voice` and `/sms` — Telnyx reports call and text results
@@ -22,14 +22,17 @@ until the owner says to go live.
 
 ## What differs from the original handoff
 
+- **The pages live at `/robocall`, not `/updates`** (Steven's choice, Dec 2026). Only the
+  page addresses moved. The scheduler and Telnyx addresses are still under
+  `/api/updates/`, and the code folders are still `lib/updates` and `components/updates`.
 - **The database setting is `UPDATES_DATABASE_URL`, not `DATABASE_URL`.** This
   site's `DATABASE_URL` is the painting page's database and is shared with
   Preview builds. Contacts must be Production-only, so the app has its own
-  setting. A Preview build has no database and `/updates` refuses to run there.
-- `app/updates/updates.css` has a short block at the end that undoes the
-  site's base styles inside `/updates` (paragraph spacing, link underlines,
+  setting. A Preview build has no database and `/robocall` refuses to run there.
+- `app/robocall/updates.css` has a short block at the end that undoes the
+  site's base styles inside `/robocall` (paragraph spacing, link underlines,
   the file button, and a clash with the site's `.table` class).
-- `next.config.ts` allows the microphone on `/updates` only (the Record
+- `next.config.ts` allows the microphone on `/robocall` only (the Record
   button), raises the upload limit for recordings to 4 MB, and keeps `pg` and
   `@electric-sql/pglite` out of the bundle.
 - `instrumentation.js` runs the scheduler every 20 seconds on your own
@@ -66,6 +69,6 @@ With no `UPDATES_DATABASE_URL`, the app uses a throwaway database in `.data/`
 - Texting has never been tried for real. It needs the church number
   text-enabled in Telnyx (hosted SMS), 10DLC registration, and a messaging
   profile whose inbound webhook is `https://fbcchelsea.org/api/updates/telnyx/sms`.
-- The Pastor approves the wording on `/updates/join`.
+- The Pastor approves the wording on `/robocall/join`.
 - Confirm Telnyx's limit on simultaneous calls and adjust `MAX_ACTIVE_CALLS`.
 - All contacts are treated as Michigan time for the 9am to 8pm limit.

@@ -9,7 +9,7 @@ export default async function Send() {
   return (
     <>
       <h1>Send an <span>update</span></h1>
-      {!count && <p className="notice">Start by <Link href="/updates/contacts">adding your contacts</Link>.</p>}
+      {!count && <p className="notice">Start by <Link href="/robocall/contacts">adding your contacts</Link>.</p>}
       <MessageForm count={count} />
     </>
   );

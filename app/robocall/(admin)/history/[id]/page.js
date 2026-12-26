@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import AutoRefresh from '@/components/updates/AutoRefresh.js';
-import { cancelMessage } from '@/app/updates/actions.js';
+import { cancelMessage } from '@/app/robocall/actions.js';
 import { requireUser } from '@/lib/updates/auth.js';
 import { query } from '@/lib/updates/db.js';
 import { prettyPhone } from '@/lib/updates/phone.js';

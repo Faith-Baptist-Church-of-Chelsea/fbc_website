@@ -1,5 +1,5 @@
 import { AddContactForm, ImportForm } from '@/components/updates/Forms.js';
-import { removeContact } from '@/app/updates/actions.js';
+import { removeContact } from '@/app/robocall/actions.js';
 import { requireUser } from '@/lib/updates/auth.js';
 import { query } from '@/lib/updates/db.js';
 import { prettyPhone } from '@/lib/updates/phone.js';

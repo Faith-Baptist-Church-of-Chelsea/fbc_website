@@ -13,12 +13,12 @@ import { live, sendText } from '@/lib/updates/telnyx.js';
 export async function login(_state, form) {
   const error = await signIn(form.get('email'), form.get('password'));
   if (error) return { error, email: form.get('email') };
-  redirect('/updates');
+  redirect('/robocall');
 }
 
 export async function logout() {
   await signOut();
-  redirect('/updates/login');
+  redirect('/robocall/login');
 }
 
 export async function createMessage(_state, form) {
@@ -51,7 +51,7 @@ export async function createMessage(_state, form) {
     'insert into messages (kind, title, body, audio, send_at) values ($1,$2,$3,$4,$5) returning id',
     [kind, title, body, audio, sendAt]);
   if (!later) after(() => tick());
-  redirect(`/updates/history/${message.id}`);
+  redirect(`/robocall/history/${message.id}`);
 }
 
 export async function cancelMessage(form) {
@@ -59,7 +59,7 @@ export async function cancelMessage(form) {
   const id = Number(form.get('id'));
   await query(`update messages set status='canceled' where id=$1 and status in ('scheduled','sending')`, [id]);
   await query(`update deliveries set status='skipped', detail='Canceled' where message_id=$1 and status='queued'`, [id]);
-  revalidatePath('/updates/history', 'layout');
+  revalidatePath('/robocall/history', 'layout');
 }
 
 export async function addContact(_state, form) {
@@ -69,7 +69,7 @@ export async function addContact(_state, form) {
   const added = await query(
     'insert into contacts (name, phone) values ($1,$2) on conflict do nothing returning id',
     [String(form.get('name') ?? '').trim().slice(0, 100), phone]);
-  revalidatePath('/updates/contacts');
+  revalidatePath('/robocall/contacts');
   return added.length ? { ok: 'Added.' } : { error: 'That number is already on the list.' };
 }
 
@@ -86,7 +86,7 @@ export async function importContacts(_state, form) {
       [c.name, c.phone]);
     added += rows.length;
   }
-  revalidatePath('/updates/contacts');
+  revalidatePath('/robocall/contacts');
   return { ok: `Added ${added}. Already on the list: ${contacts.length - added}. Rows without a usable number: ${skipped}.` };
 }
 
@@ -94,7 +94,7 @@ export async function removeContact(form) {
   await requireUser();
   // Opted-out people stay on file, so an import cannot add them back.
   await query('delete from contacts where id=$1 and not opted_out', [Number(form.get('id'))]);
-  revalidatePath('/updates/contacts');
+  revalidatePath('/robocall/contacts');
 }
 
 export async function sendReply(_state, form) {
@@ -114,6 +114,6 @@ export async function sendReply(_state, form) {
     return { error: `Not sent: ${error.message}` };
   }
   await query('update inbound set answered=true where id=$1', [id]);
-  revalidatePath('/updates/replies');
+  revalidatePath('/robocall/replies');
   return { ok: 'Sent.' };
 }

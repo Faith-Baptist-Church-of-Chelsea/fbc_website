@@ -1,6 +1,6 @@
 'use client';
 import { useActionState } from 'react';
-import { addContact, importContacts, login, sendReply } from '@/app/updates/actions.js';
+import { addContact, importContacts, login, sendReply } from '@/app/robocall/actions.js';
 
 const Result = ({ state }) => state?.error
   ? <p className="notice error" role="alert">{state.error}</p>

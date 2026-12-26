@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/updates/auth.js';
 import { live } from '@/lib/updates/telnyx.js';
-import { logout } from '@/app/updates/actions.js';
+import { logout } from '@/app/robocall/actions.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,10 +13,10 @@ export default async function AdminLayout({ children }) {
         <div className="bar">
           <img className="logo" src="/images/logo-header.png" alt="Faith Baptist Church" />
           <nav>
-            <Link href="/updates">Send</Link>
-            <Link href="/updates/history">History</Link>
-            <Link href="/updates/contacts">Contacts</Link>
-            <Link href="/updates/replies">Replies</Link>
+            <Link href="/robocall">Send</Link>
+            <Link href="/robocall/history">History</Link>
+            <Link href="/robocall/contacts">Contacts</Link>
+            <Link href="/robocall/replies">Replies</Link>
           </nav>
           <form action={logout}><button className="link">Sign out</button></form>
         </div>
