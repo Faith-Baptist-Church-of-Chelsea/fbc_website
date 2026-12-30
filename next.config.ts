@@ -57,6 +57,17 @@ const nextConfig: NextConfig = {
         destination: "https://fbcchelsea.org/:path*",
         permanent: true,
       },
+      // Vercel's own *.vercel.app addresses serve the full site publicly
+      // (the production alias is not covered by deployment protection), so
+      // Google can index a second copy of every page. Send them to the real
+      // domain instead. Preview deployments stay reachable behind Vercel's
+      // sign-in because the SSO redirect happens before this rule runs.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(?<sub>.*)\\.vercel\\.app" }],
+        destination: "https://fbcchelsea.org/:path*",
+        permanent: true,
+      },
       // Next serves the root route at /index as well as /, and that duplicate
       // got into Google's index via a bad canonical (see app/(site)/page.tsx).
       { source: "/index", destination: "/", permanent: true },
